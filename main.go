@@ -56,7 +56,7 @@ func main() {
 	shouldIgnore := func(path string, info os.FileInfo) bool {
 		slashPath := filepath.ToSlash(path)
 		// Всегда пропускаем .git и лишние для разработки директории/файлы
-		if info.IsDir() && (info.Name() == ".git" || slashPath == ".github" || slashPath == "contrib") {
+		if info.IsDir() && (info.Name() == ".git") {
 			return true
 		}
 		if !info.IsDir() && (slashPath == "Cargo.lock" || slashPath == "LICENSE") {
