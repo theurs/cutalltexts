@@ -54,7 +54,8 @@ func main() {
 
 	// Вспомогательная функция проверки: нужно ли игнорировать файл/папку
 	shouldIgnore := func(path string, info os.FileInfo) bool {
-		slashPath := filepath.ToSlash(path)
+		slashPath := filepath.ToSlash(strings.TrimPrefix(path, "./"))
+
 		// Всегда пропускаем .git и лишние для разработки директории/файлы
 		if info.IsDir() && (info.Name() == ".git") {
 			return true
@@ -70,13 +71,16 @@ func main() {
 		if info.IsDir() && info.Name() == "__pycache__" {
 			return true
 		}
-		// Проверяем через библиотеку gitignore
-		if gitIgnoreParser.MatchesPath(path) {
-			return true
-		}
-
 		// Пропускаем выходные файлы и исполняемые файлы программы
 		if path == outputFile || strings.HasSuffix(path, "catall.exe") || strings.HasSuffix(path, "cutalltexts.exe") {
+			return true
+		}
+		// Всегда включаем apply.py и apply.bat из корня проекта
+		if !info.IsDir() && (slashPath == "apply.py" || slashPath == "apply.bat") {
+			return false
+		}
+		// Проверяем через библиотеку gitignore
+		if gitIgnoreParser.MatchesPath(slashPath) {
 			return true
 		}
 		return false
